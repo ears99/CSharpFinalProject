@@ -15,9 +15,6 @@ using System.Security.Cryptography;
 using System.Xml.Linq;
 using static System.Console;
 
-
-
-
 class Room {
 	public Room(int roomNumber, int description) {
 		RoomNumber = roomNumber;
@@ -67,66 +64,192 @@ class Player {
 }
 
 class Enemy {
-	public void EnemyTaunt() {
-		WriteLine("GIMME ALL YOUR MONEY!!!");
-	}
+    // There are now 3 Enemies, and 3 different options you can pick when confronted by them!!! -JP 11/30/26 
+    public void EnemyTaunt() {
+        WriteLine(name + " approaches you!");
+    }
+    // Removed unused generic attack method 11/29/26 -JP
+    public void Confrontation(Player player) {
+        EnemyTaunt();
+        WriteLine("What is your action? R for run, A for attack, B for bribe >>");
+        string Response = ReadLine();
 
-	public void Confrontation(Player player) {
-		EnemyTaunt();
-		WriteLine("What is your action? R for run, A for attack, B for bribe >>");
-		string Response = ReadLine();
+        // Placeholder response actions...
 
-		// Placeholder response actions... 
+        if(Response == "A" || Response == "a") {
 
-		if(Response == "A" || Response == "a") {
+            // Note: I am considering using inheritence for different types of enemies,
+            //update 11/28/26 added inheritence -JP
+            // but would have to refresh my memory on how to do it. -JP 11/16/26
 
-			// Note: I am considering using inheritence for different types of enemies, 
-			// but would have to refresh my memory on how to do it. -JP 11/16/26 
+            //maybe roll a random number for damage, and subtract from the player's health?
+            // I think this does the two things you mentioned. JP 11/16/26
 
-			if(Response == "A" || Response == "a") {
+            Random rng = new Random();
+            // Random num for damage |
+            //                       V
+            int damage = rng.Next(7, 14);
+            TakeDamage(damage);
+            WriteLine("You hit " + name + " for " + damage + " damage!");
+            WriteLine("Enemy health remaining: " + health);
 
-				//maybe roll a random number for damage, and subtract from the player's health?
-				// I think this does the two things you mentioned. JP 11/16/26
+            if(health <= 0) {
+                WriteLine(name + " has been defeated!");
+            } else {
+                if(name == "The Chicken") {
+                    ((Chicken)this).ChickenAttack(player);
+                } else if(name == "The Giant") {
+                    ((Giant)this).GiantAttack(player);
+                } else if(name == "Old Grumpy Hermit") {
+                    ((OldGrumpyHermit)this).HermitAttack(player);
+                }
+            }
+        } else if(Response == "B" || Response == "b") {
 
-				Random rng = new Random();
-				// Random num for damage |
-				//                       V
-				int damage = rng.Next(5, 16);
-				WriteLine("The enemy attacks you for " + damage + " damage!");
-				// Damage is subtracted from player health.
-				//             |
-				//             V
+            if(name == "The Chicken") {
+                WriteLine("The Chicken pecks at your gold and squawks angrily!");
+                Write("..... P.S. It doesn't understand English stupid!");
+            } else if(name == "The Giant") {
+                if(player.gold >= 52 && player.gold < 75) {
+                    player.gold = 0;
+                    WriteLine("The Giant shakes all the gold out of your pocket and grins!");
+                } else if(player.gold >= 75) {
+                    player.gold -= 75;
+                    WriteLine("The Giant shakes 75 gold off you and grins greedily!");
+                } else {
+                    player.health /= 2;
+                    WriteLine("The Giant looks at your pathetic offering...");
+                    WriteLine(" And drops you forcefully! You lost half your health!");
+                }
+            } else if(name == "Old Grumpy Hermit") {
+                if(player.gold >= 9) {
+                    player.gold -= 9;
+                    WriteLine("The old man takes 9 gold from you.");
+                    WriteLine("Leave me alone now.");
+                } else {
+                    WriteLine("The old man squints at your pathetic offering.");
+                    WriteLine("Eh whatever. Just leave me alone.");
+                }
+            }
 
-				player.health -= damage;
-				WriteLine("Your remaining health: " + player.health);
+        } else if(Response == "R" || Response == "r") {
+            // A couple thoughts about the R response. First, I need to add the functionality of actually escaping
+            // to a different room, but that will require some more configuring. For tonight i'm happy with al the progress so far :) -JP 11/30/26
+            Random rng = new Random();
+            int escapeChance = rng.Next(1, 101);
 
+            if(name == "The Giant") {
+                if(escapeChance <= 50) {
+                    WriteLine("You successfully escape from the Giant!");
+                } else {
+                    WriteLine("The Giant catches you!");
+                    ((Giant)this).GiantAttack(player);
+                }
+            } else if(name == "Old Grumpy Hermit") {
+                if(escapeChance <= 90) {
+                    WriteLine("You successfully escape from the old man!... He's 99 years old");
+                } else {
+                    WriteLine("The old man catches you with his cane!");
+                    ((OldGrumpyHermit)this).HermitAttack(player);
+                }
+            } else if(name == "The Chicken") {
+                WriteLine("Error 404: Running from chicken not courageous");
+                WriteLine("The Chicken attacked and spewed fire from his beak");
+                WriteLine("The Chicken is dead!");
+                player.health -= 1;
+                WriteLine("Well, you smell burnt and your hair feels weird...");
+                WriteLine("But you got away! (-1 HP)");
+                WriteLine("Unless you had 1 hp, then ur ded too HEHE!");
+            }
+        } else {
+            WriteLine("Invalid response. Choose A, B or R.");
+        }
+    }
 
-			} else if(Response == "B" || Response == "b") {
-				player.score -= 50; //player loses score (gold) for bribing enemy
-				WriteLine("He took literally everything you had... but you lived");
+    public void TakeDamage(int damage) {
+        health -= damage;
+    }
 
+    public string name { get; set; }
+    public int health { get; set; }
+    public int attackStrength { get; set; }
+    public int speed { get; set; }
+    public int luck { get; set; }
+    public int defense { get; set; }
 
-			} else if(Response == "R" || Response == "r") {
-				WriteLine("Somehow you escaped...");
-
-
-			} else {
-				WriteLine("You froze! The perpetrator kidnapped you!");
-			}
-		}
-	}
-
-
-
-	public int health { get; set; }
-
-	public int attackStrength { get; set; }
-
-	private int _health;
-	private int _attackStrength;
 }
-// End of my tiny addition JP 
+// End of my tiny addition JP
 
+class OldGrumpyHermit : Enemy {
+    public OldGrumpyHermit() {
+        // Enemy Character 1: Old Grumpy Hermit. He has medium attack, medium health and slow speed. 
+        name = "Old Grumpy Hermit";
+        health = 60;
+        attackStrength = 10;
+        speed = 10;
+        luck = 100;
+        defense = 40;
+    }
+
+    public void HermitAttack(Player player) {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Old Grumpy Hermit Whacked you with his cane!");
+        WriteLine("You received " + damage + " damage!");
+        WriteLine("Your remaining health: " + player.health);
+    }
+
+}
+
+class Giant : Enemy {
+    public Giant() {
+        // Enemy Character 2: Giant. He Has High health, nearly pointless attack lol, and medium speed.
+        name = "The Giant";
+        health = 100;
+        attackStrength = 5;
+        speed = 50;
+        luck = 10;
+        defense = 50;
+    }
+
+    public void GiantAttack(Player player) {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Giant slapped you with his enormous hand!");
+        WriteLine("You only received " + damage + " damage!");
+        WriteLine("Your remaining health: " + player.health);
+    }
+
+}
+
+class Chicken : Enemy {
+    public Chicken() {
+        // Enemy Character 3: Chicken. He has nearly non existent health, Fire breathing one shot capable damage, and extreme speed.
+        name = "The Chicken";
+        health = 5;
+        attackStrength = 16;
+        speed = 100;
+        luck = 75;
+        defense = 95;
+    }
+
+    public void ChickenAttack(Player player) {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Chicken belched fire from its beak!");
+        WriteLine("You received " + damage + " damage!");
+        WriteLine("Your remaining health: " + player.health);
+    }
+}
 
 
 class NameException : Exception {
@@ -137,7 +260,22 @@ class Program {
 
 	static void movePlayer(Player player, string direction, string[] descriptions) {
 
-		Room nextRoom = null;
+/*		
+		Random rng = new Random();
+		Chicken chicken = new Chicken();
+
+		int combatChance = rng.Next(1, 101);
+
+
+        if(combatChance >= 25) { //25% chance for combat when entering a room 
+			if(player.CurrentRoom.RoomNumber != 0 || player.CurrentRoom.RoomNumber != 18 || player.CurrentRoom.RoomNumber != 19 || player.CurrentRoom.RoomNumber != 3 || player.CurrentRoom.RoomNumber != 9) {
+				//if player is not in starting room, riddle room, fountain rooms or gem room, allow combat.
+				chicken.Confrontation(player);
+			}
+    }
+*/
+
+        Room nextRoom = null;
 		switch(direction) {
 			case "north":
 				nextRoom = player.CurrentRoom.North;
@@ -306,9 +444,9 @@ class Program {
 		descriptions[7] = "ROOM 7\nThis room is a dining room. \nDining chairs sit around a table, although there are no plates or silverware on the table, as this room has clearly long been abandoned.\nTo the north is another hallway. To the west is the kitchen.";
 		descriptions[8] = "ROOM 8\nThis appears to be another hallway. To the south is the dining room, to the north is a room with a fountain.\nThe walls are covered in intricate stone carvings showing just how powerful the Gem is rumored to be.\nOne carving on the western wall shows a fearsome dragon attacking a village, \nand another on the eastern wall shows the dragon being driven away from the village by the Gem.\nThe Gem of Power, if it exists, is clearly very powerful.";
 		descriptions[9] = "ROOM 9\nThis room has a fountain in the center. As you approach the fountain, you feel rejuvinated. \nLooking into the fountain, you see many gold coins, presumably thrown into the fountain by the guards. \nTo the north is a library, to the west and east there are other rooms. To the south is the hallway.";
-		descriptions[10] = "ROOM 10\nThis room is another hallway. The walls are covered in glowing mushrooms, \nwhich provide some light as you walk down the passageway. \nOn the cracked stone walls you see stone carvings of the Gem granting wealth, power, and prestige to those who own it.";
+		descriptions[10] = "ROOM 10\nThis room is another hallway. The walls are covered in glowing mushrooms, \nwhich provide some light as you walk down the passageway. \nOn the cracked stone walls you see stone carvings of the Gem granting wealth, power, and prestige to those who own it.\nTo the west is a winding hallway. To the east is the fountain.";
 		descriptions[11] = "ROOM 11\nThis room seems to be a storage room -- tools, dried food, and other miscellaneous items are scattered around the room. The only exit is to the west.";
-		descriptions[12] = "ROOM 12\nThis room appears to be a library. Opening a book, the following text suddenly appears, as if by magic: \n\n\"There are hidden rooms in the dungeon. Exploration is rewarded.\"";
+		descriptions[12] = "ROOM 12\nThis room appears to be a library. Opening a book, the following text suddenly appears, as if by magic: \n\n\"There are hidden rooms in the dungeon. Exploration is rewarded.\"\nThe only exit is to the south.";
 		descriptions[13] = "ROOM 13\nThis room is a winding hallway, with metal braziers hanging from chains. They seem to be lit as if by magic. \nTo the east is the hallway with glowing mushrooms, and to the north is a burial chamber.";
 		descriptions[14] = "ROOM 14\nThis room appears to be a burial chamber. \nSarcophagi are arranged along the western and eastern walls, and carved into the walls are stone murals \ndepicting knights defending the Gem of Power in battle. \nTo the south is the winding hallway, and to the north is another hallway.";
 		descriptions[15] = "ROOM 15\nThis room is a long hallway, with statues of knights along the western wall. \nThe walls and statues are covered in moss and vine, having long been abandoned. \nTo the east is a chapel, to the south is another hallway, to the north is a mysterious room...";
@@ -456,9 +594,6 @@ class Program {
 				player.inventory.Add("Gem of Power");
 				player.score += 1000;
 				player.playerWin = true;
-			} else if(output == "die") {
-				//TODO: remove this if-statement when done with testing
-				player.health = -1;
 			} else { 
 				//player has entered a direction (north, east, south, west)
 				string direction = processInput(input);
