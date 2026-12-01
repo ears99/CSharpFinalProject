@@ -3,6 +3,12 @@
 	I figure that a small little role playing game would be doable and fun to make. 
 	Nothing like a roguelike, but a simple text adventure.
 	(This is something that Jacob Powell and I had discussed over a zoom call)
+ 
+ 	NOTE FROM JACOB POWELL:
+	Adjusted Comments so they are all named.
+ 	I used Random rng so many times hahaha!
+	This looks ready to turn in to me! 	 12/1/26		
+
  */
 
 using System;
@@ -30,18 +36,18 @@ class Room {
 	public bool Locked { get; set; }
 	public bool Visited { get; set; }
 
-	public bool InFountainRoom { get; set; } //player is in a room with a fountain; have a 0% chance for combat so the player can heal
+	public bool InFountainRoom { get; set; } //player is in a room with a fountain; have a 0% chance for combat so the player can heal -JS
 }
 class Player {
 	public Player(string name, Room startingRoom) {
 		Name = name;
 		CurrentRoom = startingRoom;
-		health = 20; //Magic The Gathering reference, haha
+		health = 20; //Magic The Gathering reference, haha -JS
 		PreviousRoom = null;
 		PlayerHasKey = false;
 		IsPlayerDead = false;
 		gold = 0;
-		score = 0; //gold and general progress; getting the Gem of Power rewards 500; finding a hidden room rewards 100.
+		score = 0; //gold and general progress; getting the Gem of Power rewards 500; finding a hidden room rewards 100. -JS
 		GameOver = false;
 	}
 
@@ -58,10 +64,10 @@ class Player {
 
 	public int gold { get; set; }
 
-	public HashSet<string> inventory = new HashSet<string>(); //inventory for storing items?
+	public HashSet<string> inventory = new HashSet<string>(); //inventory for storing items? -JS
 }
 
-//Jacob Powell did the enemy logic/classes -- thank you, Jacob!
+//Jacob Powell did the enemy logic/classes -- thank you, Jacob! -JS
 class Enemy {
     // There are now 3 Enemies, and 3 different options you can pick when confronted by them!!! -JP 11/30/26 
     public void EnemyTaunt() {
@@ -70,22 +76,19 @@ class Enemy {
     // Removed unused generic attack method 11/29/26 -JP
     public void Confrontation(Player player) {
         EnemyTaunt();
-        WriteLine("What is your action? R for run, A for attack, B for bribe >>");
-        string Response = ReadLine();
+       	bool inCombat = true;
+		while (health > 0 && player.health > 0 && inCombat)
+		{
+		WriteLine("What is your action? R for run, A for attack, B for bribe >>");
+		string Response = ReadLine();
+		
 
-        // Placeholder response actions...
+       
 
         if(Response == "A" || Response == "a") {
 
-            // Note: I am considering using inheritence for different types of enemies,
-            //update 11/28/26 added inheritence -JP
-            // but would have to refresh my memory on how to do it. -JP 11/16/26
-
-            //maybe roll a random number for damage, and subtract from the player's health?
-            // I think this does the two things you mentioned. JP 11/16/26
-
             Random rng = new Random();
-            // Random num for damage |
+            // Random num for damage |   -JP
             //                       V
             int damage = rng.Next(7, 14);
             TakeDamage(damage);
@@ -130,15 +133,21 @@ class Enemy {
                 }
             }
 
+			inCombat = false;
+
         } else if(Response == "R" || Response == "r") {
-            // A couple thoughts about the R response. First, I need to add the functionality of actually escaping
-            // to a different room, but that will require some more configuring. For tonight i'm happy with al the progress so far :) -JP 11/30/26
+			
+			// Added flight mechanics to retreat to the room before room 4 -JP 12/1/26
+			
             Random rng = new Random();
             int escapeChance = rng.Next(1, 101);
 
             if(name == "The Giant") {
                 if(escapeChance <= 50) {
                     WriteLine("You successfully escape from the Giant!");
+					player.CurrentRoom = player.PreviousRoom;
+					inCombat = false;
+					
                 } else {
                     WriteLine("The Giant catches you!");
                     ((Giant)this).GiantAttack(player);
@@ -146,6 +155,9 @@ class Enemy {
             } else if(name == "Old Grumpy Hermit") {
                 if(escapeChance <= 90) {
                     WriteLine("You successfully escape from the old man!... He's 99 years old");
+					player.CurrentRoom = player.PreviousRoom;
+					inCombat = false;
+					
                 } else {
                     WriteLine("The old man catches you with his cane!");
                     ((OldGrumpyHermit)this).HermitAttack(player);
@@ -156,10 +168,13 @@ class Enemy {
                 player.health -= 1;
                 WriteLine("Well, you smell burnt and your hair feels weird...");
                 WriteLine("But you got away! (-1 HP)");
+				player.CurrentRoom = player.PreviousRoom;
+				inCombat = false;
             }
         } else {
             WriteLine("Invalid response. Choose A, B or R.");
         }
+		}
     }
 
     public void TakeDamage(int damage) {
@@ -177,10 +192,10 @@ class Enemy {
 
 class OldGrumpyHermit : Enemy {
     public OldGrumpyHermit() {
-        // Enemy Character 1: Old Grumpy Hermit. He has medium attack, medium health and slow speed. 
+        // Enemy Character 1: Old Grumpy Hermit. He has medium attack, medium health and slow speed. -JP
         name = "Old Grumpy Hermit";
-        health = 60;
-        attackStrength = 10;
+        health = 15;
+        attackStrength = 6;
         speed = 10;
         luck = 100;
         defense = 40;
@@ -201,10 +216,10 @@ class OldGrumpyHermit : Enemy {
 
 class Giant : Enemy {
     public Giant() {
-        // Enemy Character 2: Giant. He Has High health, nearly pointless attack lol, and medium speed.
+        // Enemy Character 2: Giant. He Has High health, nearly pointless attack lol, and medium speed. -JP
         name = "The Giant";
-        health = 100;
-        attackStrength = 5;
+        health = 110;
+        attackStrength = 3;
         speed = 50;
         luck = 10;
         defense = 50;
@@ -225,10 +240,10 @@ class Giant : Enemy {
 
 class Chicken : Enemy {
     public Chicken() {
-        // Enemy Character 3: Chicken. He has nearly non existent health, Fire breathing one shot capable damage, and extreme speed.
+        // Enemy Character 3: Chicken. He has nearly non existent health, Fire breathing one shot capable damage, and extreme speed. -JP
         name = "The Chicken";
-        health = 5;
-        attackStrength = 16;
+        health = 10;
+        attackStrength = 12;
         speed = 100;
         luck = 75;
         defense = 95;
@@ -244,7 +259,7 @@ class Chicken : Enemy {
         WriteLine("You received " + damage + " damage!");
         WriteLine("Your remaining health: " + player.health);
     }
-} // End of my tiny addition JP
+} // End of my addition JP
 
 
 class NameException : Exception {
@@ -269,20 +284,20 @@ class Program {
 				nextRoom = player.CurrentRoom.West;
 				break;
 			default:
-				//player cannot go that way
+				//player cannot go that way -JS
 				WriteLine(descriptions[90]);
 				return;
 		}
 
 		if(player.CurrentRoom.RoomNumber == 0 && direction.ToLower() == "south") {
 			Console.Clear();
-			//player enters south in the first room, exit the dungeon
+			//player enters south in the first room, exit the dungeon -JS
 			WriteLine(descriptions[99]);
 			player.GameOver = true;
 			return;
 		}
 
-		//if player is in the riddle room and tries to go north
+		//if player is in the riddle room and tries to go north -JS
 		if(player.CurrentRoom.RoomNumber == 18 && direction.ToLower() == "north") {
 			Console.Clear();
 			WriteLine("You must answer the riddle to go forward from here.");
@@ -291,7 +306,7 @@ class Program {
 
 		if(nextRoom == null) {
 			Console.Clear();
-			WriteLine(descriptions[90]); //"I'm sorry, I don't understand."
+			WriteLine(descriptions[90]); //"I'm sorry, I don't understand." -JS
 			return;
 		}
 
@@ -300,48 +315,69 @@ class Program {
 		//actually move the player
 		player.CurrentRoom = nextRoom;
 
+	if (player.CurrentRoom.RoomNumber == 4) // Beginning of implementing confrontation in room 4 -JP 12/1/26
+	{
+		Random rng = new Random();
+
+		if (rng.Next(1, 101) <= 25)
+		{
+			int enemyChoice = rng.Next(1, 4);
+		
+			Enemy enemy; 
+			if (enemyChoice == 1)
+				enemy = new Chicken();
+			else if (enemyChoice == 2)
+				enemy = new Giant();
+			else
+				enemy = new OldGrumpyHermit();
+
+			enemy.Confrontation(player);
+
+		}
+	}  // End of my implementing the confrontation in room 4 -JP 12/1/26
+
 		if(!player.CurrentRoom.Visited) {
-			player.score += 10; //only increase score for newly visited rooms
+			player.score += 10; //only increase score for newly visited rooms -JS
 		}
 
-		//mark the new room as visited
+		//mark the new room as visited -JS
 		player.CurrentRoom.Visited = true;
 
 
-		//player is in a library
+		//player is in a library -JS
 		if(player.CurrentRoom.RoomNumber == 3 || player.CurrentRoom.RoomNumber == 8) {
 			player.inventory.Add("Magical Book");
 		}
 
-		//player has discovered first hidden room
+		//player has discovered first hidden room -JS
 		if(player.CurrentRoom.RoomNumber == 80 || player.CurrentRoom.RoomNumber == 81 || player.CurrentRoom.RoomNumber == 82) {
 			player.score += 100;
 		}
 		
-		//player has discovered second hidden room
+		//player has discovered second hidden room -JS
 		if(player.CurrentRoom.RoomNumber == 80 || player.CurrentRoom.RoomNumber == 81 || player.CurrentRoom.RoomNumber == 82) {
 			player.score += 200;
 		}
 
-		//player has discovered third hidden room
+		//player has discovered third hidden room -JS
 		if(player.CurrentRoom.RoomNumber == 82) {
 			player.score += 250;
 		}
 
-		//player is in a room with a fountain
+		//player is in a room with a fountain -JS
 		if(player.CurrentRoom.RoomNumber == 2 || player.CurrentRoom.RoomNumber == 9) {
 			player.CurrentRoom.InFountainRoom = true;
 			player.inventory.Add("Coin");
-			//player health is less than 20 but greater than 0
+			//player health is less than 20 but greater than 0 -JS
 			if(player.health > 0 && player.health < 20) {
 				player.health = 20;
 			}
 		} else { player.CurrentRoom.InFountainRoom = false; }
 		
 
-		//display new room description
+		//display new room description -Js
 		Console.Clear();
-		//WriteLine(descriptions[player.CurrentRoom.DescriptionIndex]);
+		//WriteLine(descriptions[player.CurrentRoom.DescriptionIndex]); -JS
 	}
 
 
@@ -356,7 +392,7 @@ class Program {
 		int menuChoice = Convert.ToInt32(ReadLine());
 		switch(menuChoice) {
 			case 1:
-				Console.Clear(); //clear the screen before the game starts. Makes it so that once the game starts, the menu doesn't show up.
+				Console.Clear(); //clear the screen before the game starts. Makes it so that once the game starts, the menu doesn't show up. -JS
 				gameLoop();
 				break;
 			case 2:
@@ -382,7 +418,7 @@ class Program {
 				mainMenu();
 				break;
 			case 99:
-				Environment.Exit(0); //zero is used to mean "nothing went wrong"; exiting with 1 or another number usually means an error. 
+				Environment.Exit(0); //zero is used to mean "nothing went wrong"; exiting with 1 or another number usually means an error. -JS
 				break;
 			default:
 				WriteLine("Error: Invalid Menu Option");
@@ -392,26 +428,26 @@ class Program {
 	}
 
 
-	//Actual game logic happens here, called from the while loop in mainMenu
+	//Actual game logic happens here, called from the while loop in mainMenu -JS
 	static void gameLoop() {
 		string[] descriptions = new string[100];
 
-		//descriptions for special circumstances are best, in my opinion, left at the end of the array.
-		descriptions[90] = "I'm sorry, I don't understand."; //obvious what this does	
-		descriptions[91] = "You have encountered a monster!"; //player has encountered a monster
-		descriptions[97] = "You flee from the monster!"; //maybe a random chance to not flee?
-		descriptions[99] = "You have left the dungeon without the Gem of Power, never knowing if it truly exists or not."; //player enters "south" in the first room
-		descriptions[98] = "You died!"; //obvious what this does 
+		//descriptions for special circumstances are best, in my opinion, left at the end of the array. -JS
+		descriptions[90] = "I'm sorry, I don't understand."; //obvious what this does -JS	
+		descriptions[91] = "You have encountered a monster!"; //player has encountered a monster -JS
+		descriptions[97] = "You flee from the monster!"; //maybe a random chance to not flee? -JS
+		descriptions[99] = "You have left the dungeon without the Gem of Power, never knowing if it truly exists or not."; //player enters "south" in the first room -JS
+		descriptions[98] = "You died!"; //obvious what this does  -JS
 
-		//hidden rooms
+		//hidden rooms -JS
 		descriptions[80] = "HIDDEN ROOM 1\nCongratulations! You've found a hidden room! To the east is the hallway with the stone carvings.\nYou've gained 100 gold pieces.";
 		descriptions[81] = "HIDDEN ROOM 2\nPushing on the stone carving, you have discovered a hidden room! To the west is the hallway.\nYou've gained 200 gold pieces";
 		descriptions[82] = "HIDDEN ROON 3\nCongratulations! You've found a hidden room! To the south is the hallway.\nYou've gained 250 gold pieces.";
 				
-		//regular rooms, plenty of different options we could do.
+		//regular rooms, plenty of different options we could do. -JS
 		descriptions[0] = "ROOM 0\nTo the north you see an old wooden door. To the west, you see a library. \nTo the east, you see a room with a fountain. \nTo the south, you see the exit.\n\nNOTE: Every time you enter a room, you are always facing north."; //first room, player starts here
 		descriptions[1] = "ROOM 1\nTo the south, you see the first room of the dungeon. To the north, you see what appears to be an armory. \nThis room appears to just be a hallway. " +
-			"\nOn either side of you, the cracking stone walls show intricate carvings of a mystical gem."; //first hallway, hidden room on the west side
+			"\nOn either side of you, the cracking stone walls show intricate carvings of a mystical gem."; //first hallway, hidden room on the west side -JS
 		descriptions[2] = "ROOM 2\nTo the west you see the beginning of the dungeon." +
 			"\nIn this room, you see a fountain. As you dip your hand into the water, you feel rejuvinated. \nYour health has been fully restored.";
 		descriptions[3] = "ROOM 3\nTo the east, you see the beginning of the dungeon. \nThis room appears to be a library. One book in particular seems to call to you, " +
@@ -434,17 +470,17 @@ class Program {
 		descriptions[18] = "ROOM 18\nBefore you stands a stone wall inscribed with a riddle carved in runes: \n\n\"I have a golden head and golden tail, but no body. What am I?\"\nTo the south is the hallway with statues, and to the east is the chapel.";
 		descriptions[19] = "ROOM 19\nYou are worthy.\nThe stone wall splits down the middle, as if by magic, allowing you to pass through.\n\nIn the center of this room, you see a stone pillar surrounded by jewels, gold, and other treasures.\nOn top of the pillar sits the Gem of Power, glowing with magical energy. \nThe room's walls are decorated with every stone carving you saw earlier in the dungeon.\n";
 
-		//create the rooms
+		//create the rooms -JS
 		Room startingRoom = new Room(0, 0);
-		Room firstHallway = new Room(1, 1); //cracked/crumbling walls are a good hint to the player about hidden things
-		Room firstFountain = new Room(2, 2); //Fountains restore the player's health
-		Room firstLibrary = new Room(3, 3); //libraries give hints or information to the player
+		Room firstHallway = new Room(1, 1); //cracked/crumbling walls are a good hint to the player about hidden things -JS
+		Room firstFountain = new Room(2, 2); //Fountains restore the player's health -JS
+		Room firstLibrary = new Room(3, 3); //libraries give hints or information to the player -JS
 		Room armory = new Room(4, 4);
 		Room oldBarracks = new Room(5, 5);
 		Room makeshiftKitchen = new Room(6, 6);
 		Room diningRoom = new Room(7, 7);
 		Room secondHallway = new Room(8, 8);
-		Room secondFountain = new Room(9, 9); //player can go n, w, e, or s here
+		Room secondFountain = new Room(9, 9); //player can go n, w, e, or s here -JS
 		Room thirdHallway = new Room(10, 10);
 		Room storageRoom = new Room(11, 11);
 		Room secondLibrary = new Room(12, 12);
@@ -457,12 +493,12 @@ class Program {
 		Room gemRoom = new Room(19, 19);
 
 		//hidden rooms
-		Room firstHidden = new Room(80, 80); //first hidden room is west of room 1 (first hallway)
-		Room secondHidden = new Room(81, 81); //second hidden room is north of room 10 (third hallway)
-		Room thirdHidden = new Room(82, 82); //third hidden room is east of room 8 (second hallway)
+		Room firstHidden = new Room(80, 80); //first hidden room is west of room 1 (first hallway) -JS
+		Room secondHidden = new Room(81, 81); //second hidden room is north of room 10 (third hallway) -JS
+		Room thirdHidden = new Room(82, 82); //third hidden room is east of room 8 (second hallway) -JS
 		
 
-		//connect rooms in both directions, so the player can move between them
+		//connect rooms in both directions, so the player can move between them -JS
 		startingRoom.East = firstFountain;
 		firstFountain.West = startingRoom;
 
@@ -539,11 +575,11 @@ class Program {
 		Write("What is your name? ");
 		string playerName = ReadLine();
 
-		//check if player name is empty
+		//check if player name is empty -JS
 		if(String.IsNullOrWhiteSpace(playerName)) { throw new NameException(playerName); }
 
 
-		//actually create the player and start the game
+		//actually create the player and start the game -JS
 		Player player = new Player(playerName, startingRoom);
 		player.CurrentRoom.Visited = true;
 
@@ -551,37 +587,37 @@ class Program {
 		WriteLine("Go forth, " + playerName + "!");
 		WriteLine();
 
-		//game loop
+		//game loop -JS
 		while(player.IsPlayerDead == false || player.GameOver == false || player.playerWin == false) {
 			WriteLine(descriptions[player.CurrentRoom.DescriptionIndex]);
 			Write("Please enter a command >> ");
 			string input = ReadLine();
 			string output = processInput(input);
 
-			//process input from the player
+			//process input from the player -JS
 			if(output == "inventory") {
 				PrintInventory(player.inventory);
 			} else if(output == "quit") {
-				//player quits the game prematurely.
+				//player quits the game prematurely. -JS
 				WriteLine("Your score is: " + player.score + " points.");
 				WriteLine("GAME OVER");
 				Environment.Exit(0);
 			} else if(output == "coin" && player.CurrentRoom.RoomNumber == 18) {
-				//player has entered the right answer to the riddle AND is in the correct room
+				//player has entered the right answer to the riddle AND is in the correct room -JS
 				Console.Clear();
 				WriteLine(descriptions[19]);
 				player.inventory.Add("Gem of Power");
 				player.score += 1000;
 				player.playerWin = true;
 			} else { 
-				//player has entered a direction (north, east, south, west)
+				//player has entered a direction (north, east, south, west) -JS
 				string direction = processInput(input);
 				movePlayer(player, output, descriptions);
 			}
 
 			//player has died
 			if(player.health <= 0) {
-				WriteLine(descriptions[98]); //"You have died, GAME OVER
+				WriteLine(descriptions[98]); //"You have died, GAME OVER -JS
 				player.GameOver = true;
 			}
 
@@ -594,7 +630,7 @@ class Program {
 
 			if(player.playerWin == true) {
 				Console.Clear();
-				WriteLine(descriptions[19]); //write the description for the gem room, then end the game
+				WriteLine(descriptions[19]); //write the description for the gem room, then end the game -JS
 				WriteLine("Congratulations, " + player.Name + "!");
 				WriteLine("You have found the Gem of Power!");
 				WriteLine("Your score is: " + player.score + " points.");
@@ -610,7 +646,7 @@ class Program {
 	}
 
 
-	//processInput just recognizes the player's input; actually checking to see if the player can move to a room is done by movePlayer
+	//processInput just recognizes the player's input; actually checking to see if the player can move to a room is done by movePlayer -JS
 	static string processInput(string input) {
 		switch(input) {
 			case "N":
@@ -645,7 +681,7 @@ class Program {
 			case "INVENTORY":
 				return "inventory";
 
-			//answer to the riddle in room 18
+			//answer to the riddle in room 18 -JS
 			case "coin":
 			case "a gold coin":
 			case "a coin":
@@ -666,7 +702,7 @@ class Program {
 		}
 	}
 
-	//uses hashsets to prevent multiple copies of the same item; every item is unique
+	//uses hashsets to prevent multiple copies of the same item; every item is unique -JS
 	static void PrintInventory(HashSet<string> l) {
 		if(l.Count == 0) {
 			WriteLine("Your inventory is empty. Explore the dungeon to find items.");
@@ -675,7 +711,7 @@ class Program {
 			WriteLine("INVENTORY");
 			WriteLine("=========");
 			foreach(string item in l) {
-				//print all the items in the array
+				//print all the items in the array -JS
 				WriteLine("* " + item);
 			}
 		}
