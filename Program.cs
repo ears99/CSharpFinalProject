@@ -1,10 +1,8 @@
 /*
 	NOTE FROM JACOB SEADORF -- PLEASE READ!
-	I figure that a small little role playing game would be doable. Nothing like a roguelike, but a simple text adventure.
+	I figure that a small little role playing game would be doable and fun to make. 
+	Nothing like a roguelike, but a simple text adventure.
 	(This is something that Jacob Powell and I had discussed over a zoom call)
-	
-	Maybe the player could still encounter monsters and enemies? 
-	If it's not needed, health could be removed, but I added it just in case we end up using it.
  */
 
 using System;
@@ -157,7 +155,6 @@ class Enemy {
                 player.health -= 1;
                 WriteLine("Well, you smell burnt and your hair feels weird...");
                 WriteLine("But you got away! (-1 HP)");
-                WriteLine("Unless you had 1 hp, then ur ded too HEHE!");
             }
         } else {
             WriteLine("Invalid response. Choose A, B or R.");
@@ -257,22 +254,6 @@ class NameException : Exception {
 class Program {
 
 	static void movePlayer(Player player, string direction, string[] descriptions) {
-
-/*		
-		Random rng = new Random();
-		Chicken chicken = new Chicken();
-
-		int combatChance = rng.Next(1, 101);
-
-
-        if(combatChance >= 25) { //25% chance for combat when entering a room 
-			if(player.CurrentRoom.RoomNumber != 0 || player.CurrentRoom.RoomNumber != 18 || player.CurrentRoom.RoomNumber != 19 || player.CurrentRoom.RoomNumber != 3 || player.CurrentRoom.RoomNumber != 9) {
-				//if player is not in starting room, riddle room, fountain rooms or gem room, allow combat.
-				chicken.Confrontation(player);
-			}
-    }
-*/
-
         Room nextRoom = null;
 		switch(direction) {
 			case "north":
@@ -671,12 +652,10 @@ class Program {
 			case "A gold coin":
 			case "A Gold Coin":
 				return "coin";
+			
 			case "quit":
 			case "QUIT":
 				return "quit";
-			//TODO: remove "die" command; only used for testing game over screen
-			case "die":
-				return "die";
 			default:
 				return "invalid";
 		}
