@@ -61,6 +61,7 @@ class Player {
 	public HashSet<string> inventory = new HashSet<string>(); //inventory for storing items?
 }
 
+//Jacob Powell did the enemy logic/classes -- thank you, Jacob!
 class Enemy {
     // There are now 3 Enemies, and 3 different options you can pick when confronted by them!!! -JP 11/30/26 
     public void EnemyTaunt() {
@@ -173,7 +174,6 @@ class Enemy {
     public int defense { get; set; }
 
 }
-// End of my tiny addition JP
 
 class OldGrumpyHermit : Enemy {
     public OldGrumpyHermit() {
@@ -244,7 +244,7 @@ class Chicken : Enemy {
         WriteLine("You received " + damage + " damage!");
         WriteLine("Your remaining health: " + player.health);
     }
-}
+} // End of my tiny addition JP
 
 
 class NameException : Exception {
