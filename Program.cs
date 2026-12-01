@@ -108,7 +108,6 @@ class Enemy {
 
             if(name == "The Chicken") {
                 WriteLine("The Chicken pecks at your gold and squawks angrily!");
-                Write("..... P.S. It doesn't understand English stupid!");
             } else if(name == "The Giant") {
                 if(player.gold >= 52 && player.gold < 75) {
                     player.gold = 0;
@@ -118,7 +117,7 @@ class Enemy {
                     WriteLine("The Giant shakes 75 gold off you and grins greedily!");
                 } else {
                     player.health /= 2;
-                    WriteLine("The Giant looks at your pathetic offering...");
+                    WriteLine("The Giant looks at your offering...");
                     WriteLine(" And drops you forcefully! You lost half your health!");
                 }
             } else if(name == "Old Grumpy Hermit") {
@@ -127,7 +126,7 @@ class Enemy {
                     WriteLine("The old man takes 9 gold from you.");
                     WriteLine("Leave me alone now.");
                 } else {
-                    WriteLine("The old man squints at your pathetic offering.");
+                    WriteLine("The old man squints at your offering.");
                     WriteLine("Eh whatever. Just leave me alone.");
                 }
             }
@@ -153,7 +152,6 @@ class Enemy {
                     ((OldGrumpyHermit)this).HermitAttack(player);
                 }
             } else if(name == "The Chicken") {
-                WriteLine("Error 404: Running from chicken not courageous");
                 WriteLine("The Chicken attacked and spewed fire from his beak");
                 WriteLine("The Chicken is dead!");
                 player.health -= 1;
