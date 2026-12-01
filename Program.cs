@@ -599,7 +599,12 @@ class Program {
 				WriteLine("You have found the Gem of Power!");
 				WriteLine("Your score is: " + player.score + " points.");
 				WriteLine("GAME OVER");
-				Environment.Exit(0);
+				
+				WriteLine();
+				WriteLine("Press return/enter to return to the main menu.");
+				ReadLine();
+				Console.Clear();
+				mainMenu();
 			}
 		}
 	}
